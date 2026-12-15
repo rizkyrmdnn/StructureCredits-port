@@ -1,15 +1,14 @@
 package com.eccarrascon.structurecredits;
 
-import com.ecarrascon.carrasconlib.config.LibConfig;
+import com.eccarrascon.structurecredits.config.LibConfig;
 import com.eccarrascon.structurecredits.event.DisplayNameClient;
 import com.eccarrascon.structurecredits.network.StructureCreditsNet;
 import com.eccarrascon.structurecredits.registry.KeyMapRegistry;
-import dev.architectury.event.events.client.ClientTickEvent;
-import dev.architectury.networking.NetworkManager;
-import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import static com.eccarrascon.structurecredits.api.StructureCreditsAPI.flushPendingMappings;
-
 
 public class StructureCreditsClient {
 
@@ -27,24 +26,22 @@ public class StructureCreditsClient {
 
         flushPendingMappings();
 
-        ClientTickEvent.CLIENT_POST.register(new DisplayNameClient());
+        DisplayNameClient displayNameClient = new DisplayNameClient();
+        ClientTickEvents.END_CLIENT_TICK.register(displayNameClient::tick);
 
-        NetworkManager.registerReceiver(NetworkManager.Side.S2C, StructureCreditsNet.STRUCTURE_NAME_PACKET_ID, (buf, context) -> {
-            String structureName = buf.readUtf();
-            context.queue(() -> {
+        ClientPlayNetworking.registerGlobalReceiver(StructureCreditsNet.StructureNamePayload.TYPE, (payload, context) -> {
+            String structureName = payload.structureName();
+            context.client().execute(() -> {
                 DisplayNameClient.updateStructureName(structureName, true);
             });
         });
-
-
     }
 
     public static void onInitializeRegisterKey() {
         KeyMapRegistry keyMapRegistry = KeyMapRegistry.getInstance();
 
-        KeyMappingRegistry.register(keyMapRegistry.getDeactivateMsgKeyMapping());
-        KeyMappingRegistry.register(keyMapRegistry.getShowAgainMsgKeyMapping());
-        KeyMappingRegistry.register(keyMapRegistry.getDontShowMsgKeyMapping());
+        KeyMappingHelper.registerKeyMapping(keyMapRegistry.getDeactivateMsgKeyMapping());
+        KeyMappingHelper.registerKeyMapping(keyMapRegistry.getShowAgainMsgKeyMapping());
+        KeyMappingHelper.registerKeyMapping(keyMapRegistry.getDontShowMsgKeyMapping());
     }
 }
-

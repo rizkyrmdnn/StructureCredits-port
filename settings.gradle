@@ -1,14 +1,11 @@
 pluginManagement {
-    repositories {
-        maven { url "https://maven.fabricmc.net/" }
-        maven { url "https://maven.architectury.dev/" }
-        maven { url "https://files.minecraftforge.net/maven/" }
-        gradlePluginPortal()
-    }
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		gradlePluginPortal()
+	}
 }
 
-rootProject.name = 'StructureCredits'
-
-include 'common'
-include 'fabric'
-include 'neoforge'
+rootProject.name = 'structurecredits'

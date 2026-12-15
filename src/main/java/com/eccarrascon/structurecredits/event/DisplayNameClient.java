@@ -1,7 +1,6 @@
 package com.eccarrascon.structurecredits.event;
 
 import com.eccarrascon.structurecredits.registry.KeyMapRegistry;
-import dev.architectury.event.events.client.ClientTickEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
@@ -12,10 +11,9 @@ import java.util.stream.Collectors;
 import static com.eccarrascon.structurecredits.StructureCreditsClient.CONFIG;
 import static com.eccarrascon.structurecredits.StructureCreditsClient.CONFIG_VALUES;
 
-public class DisplayNameClient implements ClientTickEvent.Client {
+public class DisplayNameClient {
     private static String lastStructure = "haley:you_found_it!";
 
-    @Override
     public void tick(Minecraft instance) {
         KeyMapRegistry keyMapRegistry = KeyMapRegistry.getInstance();
 
@@ -67,9 +65,9 @@ public class DisplayNameClient implements ClientTickEvent.Client {
             return;
         }
         if (actionBar) {
-            instance.gui.setOverlayMessage(component, false);
+            instance.player.sendOverlayMessage(component);
         } else {
-            instance.gui.getChat().addClientSystemMessage(component);
+            instance.player.sendSystemMessage(component);
         }
     }
 
